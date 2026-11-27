@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模拟 GPU 训练调度台</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header>
+  <h1>模拟 GPU 训练调度台</h1>
+  <div class="header-actions">
+    <label class="switch">
+      <input type="checkbox" id="autoPreempt">
+      <span>自动抢占（高优先级可抢占低优先级）</span>
+    </label>
+    <button id="btnRun" class="primary">运行一轮调度</button>
+  </div>
+</header>
+
+<div id="flash" class="flash hidden"></div>
+
+<section class="kpis" id="kpis"></section>
+
+<main class="grid">
+  <section class="card span-2">
+    <h2>集群拓扑 · 显存与同机连接</h2>
+    <p class="hint">同机 GPU 之间为 <b>local</b>（NVLink/PCIe）高速连接，跨机仅为 <b>network</b>。
+      颜色：<span class="dot free"></span>空闲 <span class="dot allocated"></span>运行占用
+      <span class="dot reserved"></span>残留预留</p>
+    <div id="nodes"></div>
+  </section>
+
+  <section class="card">
+    <h2>团队配额</h2>
+    <p class="hint">运行分配与残留预留都计入配额。配额收缩后无法接回的预留会被释放。</p>
+    <div id="teams"></div>
+  </section>
+
+  <section class="card span-2">
+    <h2>队列诊断 · 每组设备为何可用 / 不可用</h2>
+    <div id="diagnostics"></div>
+  </section>
+
+  <section class="card">
+    <h2>提交训练作业</h2>
+    <form id="jobForm">
+      <label>作业名称<input name="name" required placeholder="例如 team-pretrain-x"></label>
+      <label>团队<select name="team_id" id="formTeam"></select></label>
+      <div class="row">
+        <label>GPU 数<input name="device_count" type="number" min="1" value="2" required></label>
+        <label>显存下限 GB<input name="min_memory_gb" type="number" min="1" value="24" required></label>
+      </div>
+      <div class="row">
+        <label>优先级<input name="priority" type="number" value="5"></label>
+        <label>拓扑
+          <select name="topology">
+            <option value="any">不限（同机优先，可跨机）</option>
+            <option value="single_node">强制同机</option>
+          </select>
+        </label>
+      </div>
+      <button class="primary" type="submit">提交并入队</button>
+    </form>
+  </section>
+
+  <section class="card span-3">
+    <h2>全部作业</h2>
+    <div id="jobs"></div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
